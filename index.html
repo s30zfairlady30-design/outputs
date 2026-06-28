@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="いま" />
+    <title>いま | ToDo</title>
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div>
+          <p class="today">6月21日 日曜日</p>
+          <h1>いま</h1>
+        </div>
+        <button class="profile-mark trash-open" type="button" aria-label="ゴミ箱を開く">今</button>
+      </header>
+
+      <section class="focus-section" aria-labelledby="focus-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">FOCUS</p>
+            <h2 id="focus-title">今やること</h2>
+          </div>
+          <span class="task-count">6</span>
+        </div>
+
+        <div class="task-grid">
+          <article class="task-card card-coral">
+            <span class="task-emoji" aria-hidden="true">✉️</span>
+            <h3>メールを返す</h3>
+            <p>5分で終わらせる</p>
+          </article>
+
+          <article class="task-card card-blue">
+            <span class="task-emoji" aria-hidden="true">📄</span>
+            <h3>資料を確認</h3>
+            <p>最終チェック</p>
+          </article>
+
+          <article class="task-card card-green">
+            <span class="task-emoji" aria-hidden="true">🥤</span>
+            <h3>水を飲む</h3>
+            <p>ひと息つこう</p>
+          </article>
+
+          <article class="task-card card-purple">
+            <span class="task-emoji" aria-hidden="true">🎨</span>
+            <h3>デザイン修正</h3>
+            <p>余白を整える</p>
+          </article>
+
+          <article class="task-card card-yellow">
+            <span class="task-emoji" aria-hidden="true">📞</span>
+            <h3>予約をする</h3>
+            <p>今日のうちに</p>
+          </article>
+
+          <article class="task-card card-pink">
+            <span class="task-emoji" aria-hidden="true">🛒</span>
+            <h3>買い物に行く</h3>
+            <p>帰り道に寄る</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="later-section" aria-label="あとでやること">
+        <div class="later-icon" aria-hidden="true">🕒</div>
+        <div class="later-copy">
+          <h2>あとでやること</h2>
+          <p><span class="later-count">4</span>件のタスク</p>
+        </div>
+        <button class="later-open" type="button" aria-label="あとでやること一覧を開く">
+          <span class="chevron" aria-hidden="true"></span>
+        </button>
+      </section>
+
+      <button class="add-button" type="button" aria-label="新しいタスクを追加" aria-controls="task-modal">
+        <span aria-hidden="true"></span>
+      </button>
+    </main>
+
+    <section class="later-page" aria-labelledby="later-page-title" hidden>
+      <header class="later-page-header">
+        <button class="later-back" type="button" aria-label="ホームへ戻る">‹</button>
+        <div>
+          <p class="today">LATER</p>
+          <h1 id="later-page-title">あとで</h1>
+        </div>
+        <button class="later-add-button" type="button" aria-label="あとでやることを追加">
+          <span aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <div class="later-page-list" aria-label="あとでやること一覧"></div>
+    </section>
+
+    <div class="modal-backdrop" data-modal-close hidden></div>
+
+    <section
+      class="task-modal"
+      id="task-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="task-modal-title"
+      hidden
+    >
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">NEW TASK</p>
+          <h2 id="task-modal-title">タスクを追加</h2>
+        </div>
+        <button class="modal-close" type="button" aria-label="追加画面を閉じる" data-modal-close>×</button>
+      </div>
+
+      <form class="task-form">
+        <label>
+          <span>絵文字</span>
+          <input class="emoji-input" type="text" value="✨" maxlength="2" aria-label="タスクの絵文字" />
+        </label>
+
+        <label>
+          <span>タイトル</span>
+          <input class="title-input" type="text" placeholder="例：メールを返す" aria-label="タスクのタイトル" />
+        </label>
+
+        <label>
+          <span>メモ</span>
+          <textarea class="memo-input" rows="3" placeholder="例：5分で終わらせる" aria-label="タスクのメモ"></textarea>
+        </label>
+
+        <div class="modal-actions">
+          <button class="modal-cancel" type="button" data-modal-close>キャンセル</button>
+          <button class="modal-submit" type="submit" disabled>追加する</button>
+        </div>
+      </form>
+    </section>
+
+    <section
+      class="detail-sheet"
+      id="detail-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-sheet-title"
+      hidden
+    >
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="detail-hero">
+        <div class="detail-icon" aria-hidden="true">✨</div>
+        <div>
+          <p class="modal-kicker">TASK DETAIL</p>
+          <h2 id="detail-sheet-title">タスク詳細</h2>
+        </div>
+      </div>
+
+      <dl class="detail-list">
+        <div>
+          <dt>詳細</dt>
+          <dd class="detail-text">今やること</dd>
+        </div>
+        <div>
+          <dt>期限</dt>
+          <dd class="detail-deadline">未設定</dd>
+        </div>
+        <div>
+          <dt>メモ</dt>
+          <dd class="detail-memo">メモはありません</dd>
+        </div>
+      </dl>
+
+      <form class="detail-edit-form" hidden>
+        <label>
+          <span>アイコン</span>
+          <input class="edit-emoji-input" type="text" maxlength="2" aria-label="編集するタスクのアイコン" />
+        </label>
+
+        <label>
+          <span>タイトル</span>
+          <input class="edit-title-input" type="text" aria-label="編集するタスクのタイトル" />
+        </label>
+
+        <label>
+          <span>詳細</span>
+          <input class="edit-detail-input" type="text" aria-label="編集するタスクの詳細" />
+        </label>
+
+        <label>
+          <span>期限</span>
+          <input class="edit-deadline-input" type="text" placeholder="例：今日中" aria-label="編集するタスクの期限" />
+        </label>
+
+        <label>
+          <span>メモ</span>
+          <textarea class="edit-memo-input" rows="3" aria-label="編集するタスクのメモ"></textarea>
+        </label>
+
+        <div class="detail-actions">
+          <button class="detail-cancel" type="button">キャンセル</button>
+          <button class="detail-save" type="submit">保存</button>
+        </div>
+      </form>
+
+      <div class="detail-actions detail-view-actions">
+        <button class="detail-edit" type="button">編集</button>
+        <button class="detail-close" type="button" data-detail-close>閉じる</button>
+      </div>
+    </section>
+
+    <section
+      class="confirm-sheet"
+      id="complete-confirm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="complete-confirm-title"
+      hidden
+    >
+      <div class="modal-handle" aria-hidden="true"></div>
+      <p class="modal-kicker">COMPLETE</p>
+      <h2 id="complete-confirm-title">完了しますか？</h2>
+      <p class="confirm-copy">完了したタスクはゴミ箱へ移動します。</p>
+      <div class="detail-actions">
+        <button class="complete-cancel" type="button">いいえ</button>
+        <button class="complete-yes" type="button">はい</button>
+      </div>
+    </section>
+
+    <section
+      class="trash-sheet"
+      id="trash-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="trash-sheet-title"
+      hidden
+    >
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker">TRASH</p>
+          <h2 id="trash-sheet-title">ゴミ箱</h2>
+        </div>
+        <button class="modal-close trash-close" type="button" aria-label="ゴミ箱を閉じる">×</button>
+      </div>
+
+      <div class="trash-list" aria-label="完了したタスク一覧"></div>
+    </section>
+
+    <section
+      class="later-menu-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="あとでやることの操作"
+      hidden
+    >
+      <div class="modal-handle" aria-hidden="true"></div>
+      <button class="later-menu-move" type="button">今やることへ移動</button>
+      <button class="later-menu-edit" type="button">編集</button>
+      <button class="later-menu-delete" type="button">削除</button>
+      <button class="later-menu-cancel" type="button">キャンセル</button>
+    </section>
+
+    <p class="toast-message" role="status" aria-live="polite" hidden></p>
+
+    <script src="script.js"></script>
+  </body>
+</html>
