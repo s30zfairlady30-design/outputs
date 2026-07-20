@@ -748,7 +748,8 @@ const completeTask = () => {
   }, 280);
 };
 
-const askToCompleteTask = (event) => {
+// カードを普通にタップしたときは、内容を確認できるように詳細を開きます。
+const openTaskDetailByTap = (event) => {
   const card = event.target.closest(".task-card");
 
   if (!card || !modal.hidden || !detailSheet.hidden || !completeConfirm.hidden || !trashSheet.hidden) {
@@ -760,7 +761,7 @@ const askToCompleteTask = (event) => {
     return;
   }
 
-  openCompleteConfirm(card);
+  openDetailSheet(card);
 };
 
 const restoreCompletedTask = (index) => {
@@ -809,6 +810,10 @@ const getDropArea = (x, y) => {
     return null;
   }
 
+  if (element.closest(".trash-open")) {
+    return "trash";
+  }
+
   if (element.closest(".later-section")) {
     return "later";
   }
@@ -828,10 +833,18 @@ const getDropArea = (x, y) => {
 
   const nowDistance = getDistanceFromRect(taskGrid.getBoundingClientRect());
   const laterDistance = getDistanceFromRect(laterSection.getBoundingClientRect());
+  const trashDistance = getDistanceFromRect(trashOpenButton.getBoundingClientRect());
   const nearbyDistance = 36;
 
-  if (nowDistance <= nearbyDistance || laterDistance <= nearbyDistance) {
-    return nowDistance <= laterDistance ? "now" : "later";
+  if (nowDistance <= nearbyDistance || laterDistance <= nearbyDistance || trashDistance <= nearbyDistance) {
+    const distances = [
+      { area: "now", distance: nowDistance },
+      { area: "later", distance: laterDistance },
+      { area: "trash", distance: trashDistance },
+    ];
+
+    distances.sort((a, b) => a.distance - b.distance);
+    return distances[0].area;
   }
 
   return null;
@@ -840,11 +853,13 @@ const getDropArea = (x, y) => {
 const setDropHighlight = (area) => {
   taskGrid.classList.toggle("is-drop-target", area === "now");
   laterSection.classList.toggle("is-drop-target", area === "later");
+  trashOpenButton.classList.toggle("is-drop-target", area === "trash");
 };
 
 const clearDropHighlight = () => {
   taskGrid.classList.remove("is-drop-target");
   laterSection.classList.remove("is-drop-target");
+  trashOpenButton.classList.remove("is-drop-target");
 };
 
 // グリッド内で、どのカードの前後に入れるかを決めます。
@@ -980,6 +995,53 @@ const resetDraggedCardStyle = (card) => {
   }, 300);
 };
 
+const animateCardIntoTrash = (card, dropX, dropY, onComplete) => {
+  const cardRect = card.getBoundingClientRect();
+  const trashRect = trashOpenButton.getBoundingClientRect();
+  const startLeft = dropX - cardRect.width / 2;
+  const startTop = dropY - cardRect.height / 2;
+  const moveX = trashRect.left + trashRect.width / 2 - dropX;
+  const moveY = trashRect.top + trashRect.height / 2 - dropY;
+
+  // 手を離した場所を、吸い込みアニメーションの開始位置として固定します。
+  // 先にこの位置をブラウザへ確定させてから動かすことで、右側などから始まるズレを防ぎます。
+  card.classList.remove("is-dragging");
+  card.style.transition = "none";
+  card.style.position = "fixed";
+  card.style.left = `${startLeft}px`;
+  card.style.top = `${startTop}px`;
+  card.style.width = `${cardRect.width}px`;
+  card.style.height = `${cardRect.height}px`;
+  card.style.margin = "0";
+  card.style.transform = "translate3d(0, 0, 0) scale(1)";
+  card.style.setProperty("--trash-x", `${moveX}px`);
+  card.style.setProperty("--trash-y", `${moveY}px`);
+
+  // ここで一度レイアウトを確定させます。
+  // これがないと、開始位置を描画する前に吸い込み先へ移動してしまうことがあります。
+  card.getBoundingClientRect();
+
+  window.requestAnimationFrame(() => {
+    card.style.transition = "";
+    card.classList.add("is-sucked-to-trash");
+  });
+
+  window.setTimeout(() => {
+    card.classList.remove("is-sucked-to-trash");
+    card.style.transition = "";
+    card.style.removeProperty("--trash-x");
+    card.style.removeProperty("--trash-y");
+    card.style.position = "";
+    card.style.left = "";
+    card.style.top = "";
+    card.style.width = "";
+    card.style.height = "";
+    card.style.margin = "";
+    card.style.transform = "";
+    onComplete();
+  }, 560);
+};
+
 const cancelLongPress = () => {
   window.clearTimeout(longPressTimer);
 };
@@ -1013,15 +1075,16 @@ const finishDrag = (x, y) => {
 
   const dropArea = getDropArea(x, y);
 
-  resetDraggedCardStyle(card);
-
-  // 長押ししたけれど動かさずに離した場合は、今までどおり詳細画面を開きます。
+  // 長押ししたけれど動かさずに離した場合は、完了確認を開きます。
+  // ドラッグしたい場合は、長押し後にそのままカードを動かします。
   if (!hasMoved) {
+    resetDraggedCardStyle(card);
+
     if (source === "now") {
       placeholder.replaceWith(card);
       dragState = null;
       preventNextCardClick();
-      openDetailSheet(card);
+      openCompleteConfirm(card);
       return;
     }
 
@@ -1032,6 +1095,32 @@ const finishDrag = (x, y) => {
   }
 
   preventNextCardClick();
+
+  if (dropArea === "trash") {
+    const completedTask = {
+      ...getTaskFromCard(card),
+      completedAt: new Date().toISOString(),
+    };
+
+    if (source === "later") {
+      laterTasks.splice(laterIndex, 1);
+    }
+
+    completedTasks.unshift(completedTask);
+    placeholder?.remove();
+
+    animateCardIntoTrash(card, x, y, () => {
+      card.remove();
+      updateTaskCount();
+      saveTasks();
+      showToast("ゴミ箱に移動しました");
+    });
+
+    dragState = null;
+    return;
+  }
+
+  resetDraggedCardStyle(card);
 
   if (dropArea === "later") {
     if (source === "now") {
@@ -1331,7 +1420,7 @@ laterMenuEditButton.addEventListener("click", editLaterTaskFromMenu);
 laterMenuDeleteButton.addEventListener("click", () => deleteLaterTask(selectedLaterIndex));
 
 taskGrid.addEventListener("pointerdown", startLongPress);
-taskGrid.addEventListener("click", askToCompleteTask);
+taskGrid.addEventListener("click", openTaskDetailByTap);
 laterSection.addEventListener("pointerdown", startLaterLongPress);
 laterPageList.addEventListener("pointerdown", startLaterListPress);
 document.addEventListener("pointermove", handlePointerMove, { passive: false });
